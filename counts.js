@@ -53,7 +53,7 @@
     footer:has(#count-settings){flex-wrap:wrap;row-gap:2px}
     #count-settings{background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:10px 0}
     #count-settings:hover{color:var(--gold)}
-    #count-info{margin:auto;width:min(92vw,460px);height:auto;max-height:90vh;padding:24px;
+    #count-info{margin:auto;width:min(92vw,460px);height:fit-content;max-height:90vh;padding:24px;
       background:#0b1c32;color:#fff;border:1px solid #375069;border-radius:14px;font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}
     #count-info::backdrop{background:#010817bb}
     #count-info h2{font-size:20px;font-weight:600;line-height:1.5;margin:0}
