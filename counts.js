@@ -25,11 +25,13 @@
     if(!event.isTrusted || event.defaultPrevented || (event.type==='auxclick'&&event.button!==1))return;
     const link=event.target.closest?.('#detail a[data-download][data-game-id]');
     if(!link)return;
-    const {gameId,download}=link.dataset;
+    const {gameId,download,route='global'}=link.dataset;
     const game=window.CATALOG?.games.find(g=>g.id===gameId);
     if(!game || game.demo || !['windows','android'].includes(download) ||
-       !game[download]?.url || link.getAttribute('href')!==game[download].url)return;
-    const key=download+'_'+gameId;
+       !['cn','global'].includes(route))return;
+    const url=game[download]?.[route==='cn'?'urlCn':'url'];
+    if(!url || link.getAttribute('href')!==url)return;
+    const key=download+(route==='cn'?'_cn':'')+'_'+gameId;
     if(performance.now()-last.get(key)<1800)return;
     last.set(key,performance.now());
     record(key);
@@ -79,8 +81,8 @@
     button.textContent=en?'Site stats':'统计说明';
     info.querySelector('h2').textContent=en?'Site statistics':'网站统计说明';
     info.querySelector('p').textContent=en?
-      'We count page loads and clicks on game download links by day. Count API (countapi.mileshilliard.com) receives the event, game ID and platform where relevant, and your network request including your IP address. Counts are public. We do not assign you a visitor ID.':
-      '我们按日统计页面访问和下载链接点击。Count API（countapi.mileshilliard.com）会收到事件类型、相关游戏编号、平台及包括 IP 地址在内的网络请求信息。汇总数字公开，本站不会为你分配访客编号。';
+      'We count page loads and download clicks by day. Count API (countapi.mileshilliard.com) receives the event, game ID, platform and selected download route where relevant, and your network request including your IP address. Counts are public. We do not assign you a visitor ID.':
+      '我们按日统计页面访问和下载链接点击。Count API（countapi.mileshilliard.com）会收到事件类型、相关游戏编号、平台、所选下载线路及包括 IP 地址在内的网络请求信息。汇总数字公开，本站不会为你分配访客编号。';
     info.querySelector('span').textContent=blocked?
       (en?'Disabled by your browser’s privacy settings':'已按浏览器隐私设置关闭'):
       (en?'Allow future counts in this browser':'允许此浏览器后续参与统计');

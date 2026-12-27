@@ -27,10 +27,13 @@ window.CATALOG = {
       "gallery": [],
       "trailer": "https://www.youtube.com/watch?v=rq4HZCqlU-c",
       "embed": "https://www.youtube-nocookie.com/embed/rq4HZCqlU-c?autoplay=1&playsinline=1",
+      "trailerCn": "https://www.bilibili.com/video/BV1gR2jzYEHq/?p=1",
+      "embedCn": "https://player.bilibili.com/player.html?bvid=BV1gR2jzYEHq&p=1&autoplay=1&danmaku=0",
       "windows": {
         "url": "https://jxwcsuper.itch.io/4",
         "size": "958 MB",
-        "itch": true
+        "itch": true,
+        "urlCn": "https://pan.quark.cn/s/b8cc6131a27c"
       }
     }
   ]

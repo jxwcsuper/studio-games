@@ -30,6 +30,7 @@ const version = g=>g.version?'v'+esc(g.version.replace(/^v/i,'')):'';
 const info=$('#info');
 const word = ()=>choose('下载游戏','Download');
 const details = ()=>choose('游戏详情','Game details');
+const hasTrailer = g=>g.trailer||g.trailerCn;
 const trailerButton=i=>`<button class="secondary trailer-cta" data-trailer="${i}">${icon('play')}${choose('观看预告片','Watch trailer')}</button>`;
 function downloadLabel(g) {
   return g.demo?choose('查看平台','Platforms'):supported(g).length? word():details();
@@ -46,10 +47,10 @@ function feature() {
     <p>${tr(g,'intro')}</p>
     <div class="actions">
       <button class="primary" data-open="${active}" data-platforms>${icon(g.demo?'grid':'download')}${downloadLabel(g)}</button>
-      ${g.trailer?trailerButton(active):supported(g).length?`<button class="secondary" data-open="${active}">${details()}${icon('arrow')}</button>`:''}
+      ${hasTrailer(g)?trailerButton(active):supported(g).length?`<button class="secondary" data-open="${active}">${details()}${icon('arrow')}</button>`:''}
     </div>
     <div class="platforms">${supported(g).map(badge).join('')}
-      ${g.trailer&&supported(g).length?`<button class="details-link" data-open="${active}">${details()}${icon('arrow')}</button>`:''}
+      ${hasTrailer(g)&&supported(g).length?`<button class="details-link" data-open="${active}">${details()}${icon('arrow')}</button>`:''}
     </div>`;
   if(games.length<2) return;
   const pad=n=>String(n).padStart(2,'0');
@@ -71,19 +72,34 @@ function grid(){
       <div class="symbols">${supported(g).map(p=>`<span title="${platforms[p]}">${icon(p)}</span>`).join('')}</div></div>
     </button>`:'').join('')||`<p>${choose('这个平台暂时没有作品。','No games for this platform yet.')}</p>`;
 }
+const isQuark=url=>/^https:\/\/pan\.quark\.cn\/s\//i.test(url);
+function downloadOptions(g,p){
+  const build=g[p];
+  const routes=choose(['cn','global'],['global','cn']);
+  const options=routes.map(route=>{
+    const domestic=route==='cn';
+    const url=domestic?build.urlCn:build.url;
+    if(!url)return '';
+    const label=domestic?choose('国内下载','Mainland China'):choose('国际下载','International');
+    const host=isQuark(url)?choose('夸克网盘','Quark'):new URL(url).hostname.replace(/^www\./,'');
+    const provider=!domestic&&build.itch?'itch.io':host;
+    return `<a target="_blank" rel="noopener noreferrer" href="${esc(url)}" data-game-id="${esc(g.id)}" data-download="${p}" data-route="${route}">
+      <span>${label}<small>${esc(provider)}</small></span>${icon('external')}</a>`;
+  }).join('');
+  return `<section class="build" aria-label="${platforms[p]}">
+    <div class="build-info">${badge(p)}<small>${esc(build.size)}</small></div>
+    ${options?`<div class="routes">${options}</div>`:`<small>${choose('预览','Preview')}</small>`}
+  </section>`;
+}
 function openGame(i,download=false) {
   const g=games[i];
-  const links=supported(g).map(p=>{
-    const build=g[p], url=build.url;
-    const label=build.itch?'itch.io':choose('下载','Download');
-    return `<div class="build">${badge(p)}<small>${esc(build.size)}</small>
-      ${url?`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}" data-game-id="${esc(g.id)}" data-download="${p}">${label} ${icon(build.itch?'external':'download')}</a>`:`<small>${choose('预览','Preview')}</small>`}</div>`;
-  }).join('');
+  const links=supported(g).map(p=>downloadOptions(g,p)).join('');
+  const quark=supported(g).some(p=>isQuark(g[p].urlCn)||isQuark(g[p].url));
   const media=[g.art,...g.gallery||[]].filter(Boolean);
   $('#detail').innerHTML=`
     ${!download?`<div class="detail-art">
       ${media.length?`<img id="large" src="${esc(media[0])}" alt="${tr(g,'name')}">`:''}
-      ${g.trailer?trailerButton(i):''}
+      ${hasTrailer(g)?trailerButton(i):''}
     </div>`:''}
     <div class="inside">
       ${!download&&media.length>1?`<div class="thumbs">${media.map((url,j)=>`<button data-shot="${esc(url)}" aria-label="${choose('图片','Image')} ${j+1}" aria-pressed="${!j}"><img src="${esc(url)}" alt=""></button>`).join('')}</div>`:''}
@@ -91,7 +107,8 @@ function openGame(i,download=false) {
       ${!download?`<p>${tr(g,'intro')}</p><p>${tr(g,'description')}</p>`:''}
       ${g.demo?`<p class="notice">${choose('官网示例，暂未提供真实安装包。','Preview title. No game files are available.')}</p>`:''}
       ${links||`<p>${choose('敬请期待','Coming soon')}</p>`}
-      ${supported(g).some(p=>g[p].itch)?`<p>${choose('前往 itch.io 后，请选择与你设备对应的免费安装包。','On itch.io, choose the free download for your device.')}</p>`:''}
+      ${quark?`<p class="route-note">${choose('夸克网盘下载需登录。','Sign in to Quark to download.')}</p>`:''}
+      ${supported(g).some(p=>g[p].itch)?`<p class="route-note">${choose('在 itch.io 页面选择与你设备对应的免费安装包。','On itch.io, choose the free download for your device.')}</p>`:''}
       ${!download&&(g.news||g.newsEn)?`<article><time>${esc(g.date)}</time><h3>${tr(g,'news')}</h3><p>${tr(g,'notes')}</p></article>`:''}
     </div>`;
   if(!info.open) info.showModal();
